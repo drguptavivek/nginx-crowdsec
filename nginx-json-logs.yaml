@@ -1,0 +1,58 @@
+name: local/nginx-json-logs
+description: "Parse custom nginx JSON access logs"
+filter: "evt.Line.Labels.type == 'nginx' && evt.Line.Raw startsWith '{'"
+onsuccess: next_stage
+statics:
+  - target: evt.StrTime
+    expression: JsonExtract(evt.Line.Raw, "ts")
+
+  - target: evt.Parsed.remote_addr
+    expression: JsonExtract(evt.Line.Raw, "remote_addr")
+  - target: evt.Parsed.verb
+    expression: JsonExtract(evt.Line.Raw, "method")
+  - target: evt.Parsed.request
+    expression: JsonExtract(evt.Line.Raw, "uri")
+  - target: evt.Parsed.status
+    expression: JsonExtract(evt.Line.Raw, "status")
+  - target: evt.Parsed.http_user_agent
+    expression: JsonExtract(evt.Line.Raw, "ua")
+  - target: evt.Parsed.http_referer
+    expression: JsonExtract(evt.Line.Raw, "referer")
+  - target: evt.Parsed.target_fqdn
+    expression: JsonExtract(evt.Line.Raw, "host")
+
+  - target: evt.Parsed.server
+    expression: JsonExtract(evt.Line.Raw, "server")
+  - target: evt.Parsed.xff
+    expression: JsonExtract(evt.Line.Raw, "xff")
+  - target: evt.Parsed.request_id
+    expression: JsonExtract(evt.Line.Raw, "request_id")
+  - target: evt.Parsed.request_time
+    expression: JsonExtract(evt.Line.Raw, "request_time")
+  - target: evt.Parsed.upstream_addr
+    expression: JsonExtract(evt.Line.Raw, "upstream_addr")
+  - target: evt.Parsed.upstream_status
+    expression: JsonExtract(evt.Line.Raw, "upstream_status")
+  - target: evt.Parsed.upstream_connect_time
+    expression: JsonExtract(evt.Line.Raw, "upstream_connect_time")
+  - target: evt.Parsed.upstream_header_time
+    expression: JsonExtract(evt.Line.Raw, "upstream_header_time")
+  - target: evt.Parsed.upstream_response_time
+    expression: JsonExtract(evt.Line.Raw, "upstream_response_time")
+
+  - meta: service
+    value: http
+  - meta: log_type
+    value: http_access-log
+  - meta: source_ip
+    expression: evt.Parsed.remote_addr
+  - meta: http_status
+    expression: evt.Parsed.status
+  - meta: http_path
+    expression: evt.Parsed.request
+  - meta: http_verb
+    expression: evt.Parsed.verb
+  - meta: http_user_agent
+    expression: evt.Parsed.http_user_agent
+  - meta: target_fqdn
+    expression: evt.Parsed.target_fqdn

@@ -1,0 +1,27 @@
+name: local/nginx-json-enrich
+description: "Enrich parsed nginx JSON events with extra meta"
+filter: "evt.Meta.service == 'http' && evt.Parsed.request_id != ''"
+onsuccess: next_stage
+statics:
+  - meta: request_id
+    expression: evt.Parsed.request_id
+  - meta: vhost
+    expression: evt.Parsed.target_fqdn
+  - meta: nginx_server
+    expression: evt.Parsed.server
+  - meta: xff
+    expression: evt.Parsed.xff
+  - meta: upstream_addr
+    expression: evt.Parsed.upstream_addr
+  - meta: upstream_status
+    expression: evt.Parsed.upstream_status
+  - meta: upstream_connect_time
+    expression: evt.Parsed.upstream_connect_time
+  - meta: upstream_header_time
+    expression: evt.Parsed.upstream_header_time
+  - meta: upstream_response_time
+    expression: evt.Parsed.upstream_response_time
+  - meta: request_time
+    expression: evt.Parsed.request_time
+  - meta: is_static
+    expression: evt.Parsed.static_ressource
