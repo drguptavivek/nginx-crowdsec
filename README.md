@@ -4,21 +4,21 @@ This runbook documents the JSON Nginx logging + CrowdSec parsing/enrichment/dete
 
 ## Files in this directory
 
-- `/home/vivek/nginx-crowdsec/nginx-json-logs.yaml`
+- `./nginx-json-logs.yaml`
   - CrowdSec s01 parser for JSON nginx access log lines.
-- `/home/vivek/nginx-crowdsec/nginx-json-enrich.yaml`
+- `./nginx-json-enrich.yaml`
   - CrowdSec s02 enrich parser for extra meta fields.
-- `/home/vivek/nginx-crowdsec/setup.nginx.yaml`
+- `./setup.nginx.yaml`
   - CrowdSec acquisition config to ingest JSON access logs and nginx error logs.
-- `/home/vivek/nginx-crowdsec/login-spray-scenario.yaml`
+- `./login-spray-scenario.yaml`
   - CrowdSec scenario to detect repeated `/login` and `/wp-admin` spray from one IP.
-- `/home/vivek/nginx-crowdsec/command-injection-scenario.yaml`
+- `./command-injection-scenario.yaml`
   - CrowdSec scenario to detect HTTP command-injection probing from one IP.
-- `/home/vivek/nginx-crowdsec/http-404-recon-burst-scenario.yaml`
+- `./http-404-recon-burst-scenario.yaml`
   - CrowdSec scenario to detect rapid 404 reconnaissance on non-static endpoints.
-- `/home/vivek/nginx-crowdsec/admin-login-post-bf-scenario.yaml`
+- `./admin-login-post-bf-scenario.yaml`
   - CrowdSec scenario to detect repeated POST brute-force attempts on admin/login endpoints.
-- `/home/vivek/nginx-crowdsec/suspicious-http-methods-scenario.yaml`
+- `./suspicious-http-methods-scenario.yaml`
   - CrowdSec scenario to detect repeated suspicious HTTP method usage (e.g., TRACE/CONNECT).
 
 ## Patterns to Keep in Mind
@@ -119,13 +119,13 @@ sudo tail -n 5 /var/log/nginx/access_json.log
 Install custom s01 parser:
 
 ```bash
-sudo cp /home/vivek/nginx-crowdsec/nginx-json-logs.yaml /etc/crowdsec/parsers/s01-parse/nginx-json-logs.yaml
+sudo cp ./nginx-json-logs.yaml /etc/crowdsec/parsers/s01-parse/nginx-json-logs.yaml
 ```
 
 Install custom s02 enrich parser:
 
 ```bash
-sudo cp /home/vivek/nginx-crowdsec/nginx-json-enrich.yaml /etc/crowdsec/parsers/s02-enrich/nginx-json-enrich.yaml
+sudo cp ./nginx-json-enrich.yaml /etc/crowdsec/parsers/s02-enrich/nginx-json-enrich.yaml
 ```
 
 ## 3) Apply CrowdSec acquisition config
@@ -133,10 +133,10 @@ sudo cp /home/vivek/nginx-crowdsec/nginx-json-enrich.yaml /etc/crowdsec/parsers/
 Install acquisition config:
 
 ```bash
-sudo cp /home/vivek/nginx-crowdsec/setup.nginx.yaml /etc/crowdsec/acquis.d/setup.nginx.yaml
+sudo cp ./setup.nginx.yaml /etc/crowdsec/acquis.d/setup.nginx.yaml
 ```
 
-Expected content in `/home/vivek/nginx-crowdsec/setup.nginx.yaml`:
+Expected content in `./setup.nginx.yaml`:
 
 ```yaml
 filenames:
@@ -152,17 +152,17 @@ source: file
 Install custom scenario:
 
 ```bash
-sudo cp /home/vivek/nginx-crowdsec/login-spray-scenario.yaml /etc/crowdsec/scenarios/login-spray-scenario.yaml
-sudo cp /home/vivek/nginx-crowdsec/command-injection-scenario.yaml /etc/crowdsec/scenarios/command-injection-scenario.yaml
-sudo cp /home/vivek/nginx-crowdsec/http-404-recon-burst-scenario.yaml /etc/crowdsec/scenarios/http-404-recon-burst-scenario.yaml
-sudo cp /home/vivek/nginx-crowdsec/admin-login-post-bf-scenario.yaml /etc/crowdsec/scenarios/admin-login-post-bf-scenario.yaml
-sudo cp /home/vivek/nginx-crowdsec/suspicious-http-methods-scenario.yaml /etc/crowdsec/scenarios/suspicious-http-methods-scenario.yaml
+sudo cp ./login-spray-scenario.yaml /etc/crowdsec/scenarios/login-spray-scenario.yaml
+sudo cp ./command-injection-scenario.yaml /etc/crowdsec/scenarios/command-injection-scenario.yaml
+sudo cp ./http-404-recon-burst-scenario.yaml /etc/crowdsec/scenarios/http-404-recon-burst-scenario.yaml
+sudo cp ./admin-login-post-bf-scenario.yaml /etc/crowdsec/scenarios/admin-login-post-bf-scenario.yaml
+sudo cp ./suspicious-http-methods-scenario.yaml /etc/crowdsec/scenarios/suspicious-http-methods-scenario.yaml
 ```
 
 Install all local scenario files at once:
 
 ```bash
-sudo cp /home/vivek/nginx-crowdsec/*-scenario.yaml /etc/crowdsec/scenarios/
+sudo cp ./*-scenario.yaml /etc/crowdsec/scenarios/
 ```
 
 ## 5) Restart CrowdSec
