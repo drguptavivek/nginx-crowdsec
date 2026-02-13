@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-cors-abuse-probing
+description: "Detect CORS abuse and origin tampering probes"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(origin=|access-control-request-method|access-control-request-headers|null%20origin|origin:null)'
+groupby: evt.Meta.source_ip
+capacity: 8
+leakspeed: 10m
+blackhole: 30m
+labels:
+  service: http
+  type: recon
+  behavior: "http:cors-abuse-probing"
+  remediation: true
+  confidence: medium
+  spoofable: 0

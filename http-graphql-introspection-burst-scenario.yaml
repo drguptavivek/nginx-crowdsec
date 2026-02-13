@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-graphql-introspection-burst
+description: "Detect repeated GraphQL introspection probing"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(graphql|introspectionquery|__schema|__type)'
+groupby: evt.Meta.source_ip
+capacity: 8
+leakspeed: 5m
+blackhole: 30m
+labels:
+  service: http
+  type: recon
+  behavior: "http:graphql-introspection-burst"
+  remediation: true
+  confidence: medium
+  spoofable: 0

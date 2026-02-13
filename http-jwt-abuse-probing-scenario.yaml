@@ -1,0 +1,21 @@
+type: leaky
+name: local/http-jwt-abuse-probing
+description: "Detect JWT abuse and token tampering probes"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  (
+    Lower(evt.Meta.http_path) matches '(jwt|token|alg=none|bearer\\s+)' ||
+    Lower(evt.Meta.http_user_agent) matches '(jwt|token\\s*spray)'
+  )
+groupby: evt.Meta.source_ip
+capacity: 8
+leakspeed: 5m
+blackhole: 30m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:jwt-abuse-probing"
+  remediation: true
+  confidence: low
+  spoofable: 0

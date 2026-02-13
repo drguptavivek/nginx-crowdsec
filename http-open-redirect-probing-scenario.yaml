@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-open-redirect-probing
+description: "Detect open redirect parameter probing"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '((redirect|return|next|url|dest|continue)=https?%3a%2f%2f|(redirect|return|next|url|dest|continue)=https?://)'
+groupby: evt.Meta.source_ip
+capacity: 8
+leakspeed: 5m
+blackhole: 25m
+labels:
+  service: http
+  type: recon
+  behavior: "http:open-redirect-probing"
+  remediation: true
+  confidence: medium
+  spoofable: 0

@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-xxe-probing
+description: "Detect XXE payload markers in URI"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(<!doctype|<!entity|system%20"file://|system[[:space:]]+"file://|%3c!entity)'
+groupby: evt.Meta.source_ip
+capacity: 3
+leakspeed: 5m
+blackhole: 45m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:xxe-probing"
+  remediation: true
+  confidence: high
+  spoofable: 0

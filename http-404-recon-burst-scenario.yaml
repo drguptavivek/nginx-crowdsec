@@ -1,0 +1,20 @@
+type: leaky
+name: local/http-404-recon-burst
+description: "Detect rapid 404 reconnaissance on non-static paths from one IP"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  evt.Meta.http_status == '404' &&
+  !(Lower(evt.Meta.http_path) matches '^/static/') &&
+  !(Lower(evt.Meta.http_path) matches '\\.(css|js|png|jpg|jpeg|gif|svg|ico|woff|woff2|map)(\\?|$)')
+groupby: evt.Meta.source_ip
+capacity: 20
+leakspeed: 1m
+blackhole: 30m
+labels:
+  service: http
+  type: scan
+  behavior: "http:recon-404-burst"
+  remediation: true
+  confidence: medium
+  spoofable: 0

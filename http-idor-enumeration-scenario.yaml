@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-idor-enumeration
+description: "Detect probable IDOR-style object id enumeration"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(/user/\\d+|/users/\\d+|/account/\\d+|/orders?/\\d+|/invoice/\\d+|id=\\d{3,})'
+groupby: evt.Meta.source_ip
+capacity: 25
+leakspeed: 2m
+blackhole: 20m
+labels:
+  service: http
+  type: recon
+  behavior: "http:idor-enumeration"
+  remediation: true
+  confidence: low
+  spoofable: 0

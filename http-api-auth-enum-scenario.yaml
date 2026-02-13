@@ -1,0 +1,19 @@
+type: leaky
+name: local/http-api-auth-enum
+description: "Detect API auth/user enumeration bursts"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '^/(api|v1|v2).*(login|signin|token|oauth|auth|users|forgot|reset)' &&
+  evt.Meta.http_status in ['200','401','403','404','429']
+groupby: evt.Meta.source_ip
+capacity: 15
+leakspeed: 2m
+blackhole: 30m
+labels:
+  service: http
+  type: bruteforce
+  behavior: "http:api-auth-enum"
+  remediation: true
+  confidence: medium
+  spoofable: 0

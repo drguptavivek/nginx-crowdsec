@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-suspicious-methods
+description: "Detect repeated suspicious HTTP method usage from one IP"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_verb) in ['connect','trace','track','debug']
+groupby: evt.Meta.source_ip
+capacity: 4
+leakspeed: 5m
+blackhole: 30m
+labels:
+  service: http
+  type: scan
+  behavior: "http:suspicious-methods"
+  remediation: true
+  confidence: high
+  spoofable: 0

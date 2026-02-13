@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-httpoxy-probing
+description: "Detect httpoxy-style proxy header abuse probes"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(proxy=|http_proxy|proxy%3d|proxy:)'
+groupby: evt.Meta.source_ip
+capacity: 6
+leakspeed: 5m
+blackhole: 30m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:httpoxy-probing"
+  remediation: true
+  confidence: medium
+  spoofable: 0

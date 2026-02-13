@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-cache-poisoning-probing
+description: "Detect cache poisoning style parameter/header probes"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(x-original-url|x-rewrite-url|cachebuster|utm_campaign=<script|pragma:no-cache|x-forwarded-scheme)'
+groupby: evt.Meta.source_ip
+capacity: 6
+leakspeed: 10m
+blackhole: 30m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:cache-poisoning-probing"
+  remediation: true
+  confidence: medium
+  spoofable: 0

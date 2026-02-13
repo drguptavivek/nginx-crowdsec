@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-ssti-probing
+description: "Detect server-side template injection payloads"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(\\{\\{.*\\}\\}|\\$\\{.*\\}|<%=|%7b%7b|%24%7b)'
+groupby: evt.Meta.source_ip
+capacity: 4
+leakspeed: 3m
+blackhole: 30m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:ssti-probing"
+  remediation: true
+  confidence: medium
+  spoofable: 0

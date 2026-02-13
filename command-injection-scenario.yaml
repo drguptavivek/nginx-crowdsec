@@ -1,0 +1,21 @@
+type: leaky
+name: local/http-command-injection
+description: "Detect HTTP command injection attempts from same source IP"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  (
+    Lower(evt.Meta.http_path) matches '(;|\\|\\||&&|`|\\$\\(|%3b|%7c|%26%26|%60|%24%28)' ||
+    Lower(evt.Meta.http_path) matches '(\\b(cat|id|whoami|uname|wget|curl|nc|bash|sh|python)\\b|/bin/sh|/bin/bash)'
+  )
+groupby: evt.Meta.source_ip
+capacity: 4
+leakspeed: 1m
+blackhole: 20m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:command-injection"
+  remediation: true
+  confidence: medium
+  spoofable: 0

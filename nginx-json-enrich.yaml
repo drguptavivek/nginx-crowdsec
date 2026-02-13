@@ -1,6 +1,6 @@
 name: local/nginx-json-enrich
 description: "Enrich parsed nginx JSON events with extra meta"
-filter: "evt.Meta.service == 'http' && evt.Parsed.request_id != ''"
+filter: "evt.Meta.service == 'http'"
 onsuccess: next_stage
 statics:
   - meta: request_id

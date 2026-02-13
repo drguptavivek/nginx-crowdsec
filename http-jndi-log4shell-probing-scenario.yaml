@@ -1,0 +1,21 @@
+type: leaky
+name: local/http-jndi-log4shell-probing
+description: "Detect JNDI/Log4Shell probe payloads"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  (
+    Lower(evt.Meta.http_path) matches '(\\$\\{jndi:|%24%7bjndi:|\\$\\{lower:j)' ||
+    Lower(evt.Meta.http_user_agent) matches '(\\$\\{jndi:|%24%7bjndi:)'
+  )
+groupby: evt.Meta.source_ip
+capacity: 2
+leakspeed: 10m
+blackhole: 1h
+labels:
+  service: http
+  type: exploit
+  behavior: "http:jndi-log4shell-probing"
+  remediation: true
+  confidence: high
+  spoofable: 0

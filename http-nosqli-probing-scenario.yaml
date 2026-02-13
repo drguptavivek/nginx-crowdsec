@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-nosqli-probing
+description: "Detect common NoSQL injection payload markers"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '([$]ne|[$]gt|[$]lt|[$]regex|[$]where|%24ne|%24gt|%24lt|%24regex|%24where)'
+groupby: evt.Meta.source_ip
+capacity: 5
+leakspeed: 3m
+blackhole: 30m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:nosqli-probing"
+  remediation: true
+  confidence: high
+  spoofable: 0

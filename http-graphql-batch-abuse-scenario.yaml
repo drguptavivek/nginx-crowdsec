@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-graphql-batch-abuse
+description: "Detect repeated GraphQL batching/depth abuse probes"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(graphql.*(batch|query=|mutation|fragment)|apollo-require-preflight)'
+groupby: evt.Meta.source_ip
+capacity: 20
+leakspeed: 2m
+blackhole: 30m
+labels:
+  service: http
+  type: abuse
+  behavior: "http:graphql-batch-abuse"
+  remediation: true
+  confidence: low
+  spoofable: 0

@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-request-smuggling-probing
+description: "Detect request smuggling probe patterns in URI"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(transfer-encoding|content-length%3a|te%3a|chunked|%0d%0ate:|%0d%0acontent-length:)'
+groupby: evt.Meta.source_ip
+capacity: 5
+leakspeed: 10m
+blackhole: 45m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:request-smuggling-probing"
+  remediation: true
+  confidence: high
+  spoofable: 0

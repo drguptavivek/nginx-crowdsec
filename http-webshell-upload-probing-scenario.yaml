@@ -1,0 +1,21 @@
+type: leaky
+name: local/http-webshell-upload-probing
+description: "Detect probable webshell upload/access probing"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  (
+    Lower(evt.Meta.http_path) matches '(upload|fileupload|multipart/form-data|shell\\.php|cmd\\.php|r57\\.php|c99\\.php)' ||
+    Lower(evt.Meta.http_path) matches '\\.(php[0-9]?|phtml|phar)(\\?|$)'
+  )
+groupby: evt.Meta.source_ip
+capacity: 6
+leakspeed: 3m
+blackhole: 45m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:webshell-upload-probing"
+  remediation: true
+  confidence: medium
+  spoofable: 0

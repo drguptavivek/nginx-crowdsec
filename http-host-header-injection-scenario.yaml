@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-host-header-injection
+description: "Detect host header injection and poisoned host probing"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(x-forwarded-host|x-host|x-original-host|host=|@127.0.0.1|@localhost)'
+groupby: evt.Meta.source_ip
+capacity: 6
+leakspeed: 5m
+blackhole: 30m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:host-header-injection"
+  remediation: true
+  confidence: medium
+  spoofable: 0

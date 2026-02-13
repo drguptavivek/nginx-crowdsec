@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-lfi-probing
+description: "Detect local file inclusion/path disclosure probing"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(\\.\\./|%2e%2e%2f|/etc/passwd|/proc/self/environ|/windows/win\\.ini)'
+groupby: evt.Meta.source_ip
+capacity: 4
+leakspeed: 2m
+blackhole: 30m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:lfi-probing"
+  remediation: true
+  confidence: high
+  spoofable: 0

@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-ssrf-probing
+description: "Detect SSRF-style URL target probing"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(169\\.254\\.169\\.254|127\\.0\\.0\\.1|localhost|0\\.0\\.0\\.0|file:///|gopher://|dict://)'
+groupby: evt.Meta.source_ip
+capacity: 3
+leakspeed: 2m
+blackhole: 40m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:ssrf-probing"
+  remediation: true
+  confidence: high
+  spoofable: 0

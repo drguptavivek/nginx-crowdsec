@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-phpunit-rce-probing
+description: "Detect phpunit and eval-stdin probing"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(phpunit|eval-stdin\\.php|vendor/phpunit|phpunit/src/util/php/eval-stdin\\.php)'
+groupby: evt.Meta.source_ip
+capacity: 2
+leakspeed: 10m
+blackhole: 1h
+labels:
+  service: http
+  type: exploit
+  behavior: "http:phpunit-rce-probing"
+  remediation: true
+  confidence: high
+  spoofable: 0

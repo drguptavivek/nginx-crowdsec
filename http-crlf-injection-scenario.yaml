@@ -1,0 +1,18 @@
+type: leaky
+name: local/http-crlf-injection
+description: "Detect CRLF/header injection payloads in URI"
+filter: |
+  evt.Meta.service == 'http' &&
+  evt.Meta.log_type == 'http_access-log' &&
+  Lower(evt.Meta.http_path) matches '(%0d%0a|%0a|%0d|\r\n|set-cookie:|location:)'
+groupby: evt.Meta.source_ip
+capacity: 5
+leakspeed: 5m
+blackhole: 30m
+labels:
+  service: http
+  type: exploit
+  behavior: "http:crlf-injection"
+  remediation: true
+  confidence: high
+  spoofable: 0
